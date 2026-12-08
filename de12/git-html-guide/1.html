@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="GitとHTMLの役割、使い方、よくある疑問を図と例で説明する学習ドキュメント。">
+  <title>GitとHTMLの仕組みを知る｜デザイン演習</title>
+  <style>
+    :root {
+      --ink: #1d292b; --muted: #586568; --paper: #f4f2eb; --white: #fffefa;
+      --line: #d9ddd7; --green: #1b755e; --green-dark: #145541; --green-pale: #e3f1e9;
+      --blue: #356c9a; --blue-pale: #e8f0f7; --orange: #bc633d; --orange-pale: #f7ece5;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif; line-height: 1.85; }
+    a { color: var(--green-dark); text-underline-offset: 3px; }
+    .wrap { width: min(1080px, calc(100% - 36px)); margin: auto; }
+    header { padding: 18px 0; border-bottom: 1px solid var(--line); background: rgba(255,254,250,.72); }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+    .brand { color: var(--green-dark); font-size: 12px; font-weight: 900; letter-spacing: .13em; text-decoration: none; }
+    .back { font-size: 12px; font-weight: 700; }
+    main { padding: 50px 0 75px; }
+    .hero { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 20px; padding: 8px 0 27px; border-bottom: 2px solid var(--ink); }
+    .eyebrow { margin: 0 0 9px; color: var(--green); font-size: 11px; font-weight: 900; letter-spacing: .18em; }
+    h1 { margin: 0; font-size: clamp(34px, 6vw, 60px); line-height: 1.2; letter-spacing: .03em; }
+    .hero-no { color: #d0d8d0; font: 900 clamp(72px, 13vw, 145px)/.8 Georgia, serif; letter-spacing: -.08em; }
+    .lead { max-width: 800px; margin: 25px 0 32px; color: #415052; font-size: 15px; }
+    nav.toc { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 48px; }
+    nav.toc a { padding: 7px 13px; border: 1px solid #bfcfc4; border-radius: 3px; background: var(--white); font-size: 12px; font-weight: 800; text-decoration: none; }
+    section.chapter { margin: 0 0 60px; }
+    .chapter-head { display: flex; align-items: end; gap: 15px; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+    .chapter-no { color: var(--green); font: 800 14px Georgia, serif; letter-spacing: .1em; }
+    h2 { margin: 0; font-size: clamp(25px, 4vw, 36px); line-height: 1.3; }
+    h3 { margin: 26px 0 8px; font-size: 18px; line-height: 1.45; }
+    p { margin: 0 0 12px; }
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+    .card { padding: 20px 22px; border: 1px solid var(--line); background: var(--white); box-shadow: 0 7px 20px rgba(23,42,34,.035); }
+    .card h3 { margin-top: 0; }
+    .card p:last-child { margin-bottom: 0; }
+    .definition { display: grid; grid-template-columns: 125px 1fr; gap: 14px; padding: 15px 0; border-bottom: 1px solid #e7e7df; }
+    .definition:last-child { border-bottom: 0; }
+    .term { color: var(--green-dark); font-weight: 900; }
+    .mini { color: var(--muted); font-size: 13px; }
+    .diagram { margin: 20px 0 25px; padding: 24px; border: 1px solid var(--line); background: #edf1e9; }
+    .flow { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); align-items: center; gap: 10px; }
+    .node { min-height: 114px; display: grid; align-content: center; justify-items: center; padding: 13px 10px; text-align: center; background: var(--white); border: 2px solid #b8c8bc; border-radius: 5px; }
+    .node b { color: var(--green-dark); font-size: 14px; }
+    .node span { margin-top: 4px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .arrow { color: var(--green); font-size: 24px; font-weight: 900; text-align: center; }
+    figcaption { margin-top: 14px; color: var(--muted); text-align: center; font-size: 11px; }
+    .steps { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; counter-reset: step; margin: 18px 0; }
+    .step { position: relative; min-height: 135px; padding: 18px 15px 15px; background: var(--white); border-top: 4px solid var(--green); counter-increment: step; }
+    .step::before { content: "0" counter(step); display: block; margin-bottom: 7px; color: var(--green); font: 900 12px Georgia,serif; letter-spacing: .1em; }
+    .step b { display: block; font-size: 14px; }
+    .step span { display: block; margin-top: 5px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .note { margin: 17px 0; padding: 14px 17px; background: var(--orange-pale); border-left: 4px solid var(--orange); color: #563d33; font-size: 13px; }
+    .code { overflow-x: auto; margin: 13px 0 17px; padding: 18px 20px; color: #e8f1ed; background: #1f2d32; border-radius: 4px; font: 13px/1.75 Consolas, "Courier New", monospace; white-space: pre; }
+    .code .comment { color: #aab9ae; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 20px; background: var(--green-pale); color: var(--green-dark); font-size: 11px; font-weight: 800; }
+    .html-diagram { display: grid; grid-template-columns: .9fr 1.1fr; gap: 20px; align-items: stretch; margin: 18px 0; }
+    .document { padding: 19px; background: #fff; border: 1px solid #ccd8dd; box-shadow: 5px 5px 0 #dce8ec; }
+    .browser-bar { height: 20px; margin: -19px -19px 16px; padding: 5px 10px; background: #dbe5e8; }
+    .browser-bar i { display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; background: #7f989f; }
+    .page-title { margin: 0 0 10px; color: #233c44; font-size: 20px; font-weight: 900; }
+    .page-line { height: 7px; width: 85%; margin: 8px 0; background: #e6eceb; }
+    .page-line.short { width: 58%; }
+    .page-button { display: inline-block; margin-top: 9px; padding: 5px 11px; color: white; background: var(--green); border-radius: 3px; font-size: 11px; }
+    .tag-list { display: grid; gap: 8px; }
+    .tag { padding: 8px 12px; border-left: 3px solid var(--blue); background: var(--blue-pale); color: #29465b; font: 12px Consolas, monospace; }
+    .tag small { color: #4c6677; font: 11px "Yu Gothic", sans-serif; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; background: var(--white); font-size: 13px; }
+    th,td { padding: 11px 13px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { width: 22%; background: #e7eee8; color: var(--green-dark); }
+    .qa { display: grid; gap: 12px; }
+    details { padding: 14px 17px; border: 1px solid var(--line); background: var(--white); }
+    summary { color: var(--green-dark); font-weight: 900; cursor: pointer; }
+    details p { margin: 8px 0 0; font-size: 13px; }
+    .sources { padding: 24px; background: #253538; color: #f2f4eb; }
+    .sources h2 { margin-bottom: 10px; font-size: 23px; }
+    .sources p { color: #d1dbd5; font-size: 12px; }
+    .source-list { display: grid; grid-template-columns: repeat(2,1fr); gap: 9px 20px; margin: 14px 0 0; padding-left: 19px; }
+    .source-list li { padding-left: 2px; color: #dce3dd; font-size: 12px; }
+    .source-list a { color: #b5e8d1; }
+    footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 14px; color: var(--muted); font-size: 10px; letter-spacing: .1em; }
+    @media (max-width: 720px) {
+      .wrap { width: min(100% - 24px, 560px); } main { padding: 35px 0 55px; }
+      .hero-no { font-size: 72px; } .grid2, .html-diagram { grid-template-columns: 1fr; }
+      .flow { grid-template-columns: 1fr; } .arrow { transform: rotate(90deg); }
+      .steps { grid-template-columns: repeat(2,1fr); } .definition { grid-template-columns: 100px 1fr; }
+      .source-list { grid-template-columns: 1fr; } footer { flex-direction: column; }
+    }
+    @media (max-width: 420px) { .steps { grid-template-columns: 1fr; } .definition { grid-template-columns: 1fr; gap: 3px; } .hero-no { font-size: 58px; } }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <header><div class="wrap top"><a class="brand" href="../index.html">DE12　/　LEARNING DOCUMENT</a><a class="back" href="../index.html">演習ノート一覧へ戻る　↗</a></div></header>
+  <main class="wrap">
+    <section class="hero">
+      <div><p class="eyebrow">WEB BASICS　/　RESEARCH NOTES</p><h1>GitとHTMLの<br>仕組みを知る</h1></div>
+      <div class="hero-no" aria-hidden="true">01</div>
+    </section>
+    <p class="lead">ウェブページを作るとき、HTMLはページの内容と構造を作り、Gitはファイルの変更履歴を記録する。このページでは、初めて学ぶ人にも伝わるように、GitとHTMLの役割・基本の流れ・よくある疑問を例と図でまとめる。</p>
+    <nav class="toc" aria-label="ページ内目次"><a href="#git">01　Git</a><a href="#html">02　HTML</a><a href="#questions">03　疑問と回答</a><a href="#sources">参考資料</a></nav>
+
+    <section class="chapter" id="git">
+      <div class="chapter-head"><span class="chapter-no">01 / GIT</span><h2>変更の記録を管理する</h2></div>
+      <p>Git（ギット）は、ファイルがいつ、どのように変わったかを記録する<strong>バージョン管理システム</strong>である。変更を記録しておくと、前の状態を確認したり、複数人で作業したりしやすくなる。ウェブページのHTMLや画像、文章など、プロジェクト内のファイルをまとめて管理できる。</p>
+      <div class="grid2">
+        <article class="card"><h3>GitとGitHubは別のもの</h3><p><strong>Git</strong>は、自分のパソコンでも使える変更履歴の管理ツール。<strong>GitHub</strong>は、Gitで管理するプロジェクトをインターネット上に置き、共有・共同作業するためのサービスである。GitHubを使わなくても、Gitだけでパソコン内の履歴を管理できる。</p></article>
+        <article class="card"><h3>リポジトリとは</h3><p>Gitが変更履歴を記録しているプロジェクトの保管場所を<strong>リポジトリ</strong>という。リポジトリにはファイルと履歴が含まれる。手元のリポジトリをローカル、GitHub上の共有先をリモートと呼ぶ。</p></article>
+      </div>
+      <h3>変更が記録されるまで</h3>
+      <p>ファイルを保存しただけでは、Gitの履歴にはまだ記録されない。記録したい変更を選び、コミットして初めてローカルの履歴になる。</p>
+      <figure class="diagram">
+        <div class="flow">
+          <div class="node"><b>作業フォルダー</b><span>ファイルを編集・保存する</span></div><div class="arrow" aria-hidden="true">→</div>
+          <div class="node"><b>ステージング</b><span>次の記録に入れる変更を選ぶ</span></div><div class="arrow" aria-hidden="true">→</div>
+          <div class="node"><b>コミット</b><span>選んだ変更をローカル履歴に記録</span></div><div class="arrow" aria-hidden="true">→</div>
+          <div class="node"><b>プッシュ</b><span>コミットをGitHubへ送る</span></div>
+        </div>
+        <figcaption>図1　編集した変更を選び、記録し、共有先へ送る流れ</figcaption>
+      </figure>
+      <h3>4つの操作を順に理解する</h3>
+      <div class="steps">
+        <div class="step"><b>編集して保存</b><span>HTMLや画像を変更する。Ctrl+Sはファイルを保存する操作。</span></div>
+        <div class="step"><b>ステージング</b><span>次のコミットに含めたいファイルを選ぶ。VS Codeでは「＋」で選択。</span></div>
+        <div class="step"><b>コミット</b><span>選択した変更をひとまとまりの履歴として記録。内容が分かるメッセージを付ける。</span></div>
+        <div class="step"><b>プッシュ／同期</b><span>ローカルのコミットをGitHubへ送る。公開サイトの更新には通常この操作も必要。</span></div>
+      </div>
+      <div class="note"><strong>大切な区別：</strong>保存はファイルを保存すること、コミットはGitの履歴に残すこと、プッシュはそのコミットをGitHubへ送ること。これらは別の操作である。</div>
+      <h3>よく使うGitの言葉</h3>
+      <div class="table-wrap"><table><tbody>
+        <tr><th>ステージング</th><td>次のコミットに含める変更を選ぶ準備段階。必要な変更だけを選べる。</td></tr>
+        <tr><th>コミット</th><td>ステージした内容のスナップショットを、ローカルの履歴に記録すること。</td></tr>
+        <tr><th>プッシュ</th><td>ローカルにあるコミットをリモートリポジトリ（例：GitHub）に送ること。</td></tr>
+        <tr><th>プル</th><td>リモートリポジトリの新しい変更を取得し、ローカルの作業に取り込むこと。</td></tr>
+        <tr><th>ブランチ</th><td>本流の履歴を保ちながら、別の作業を並行して進めるための枝分かれした履歴。</td></tr>
+      </tbody></table></div>
+      <h3>VS Codeでの基本例</h3>
+      <p>画面左のソース管理で、変更ファイルの横の「＋」を押すとステージできる。メッセージ欄に変更内容を書き、「コミット」を押す。コミット後、「同期」または「プッシュ」を実行するとGitHubへ送られる。</p>
+      <pre class="code"><span class="comment"># コマンドで行う場合の例</span>
+git status                         # 変更状態を確認
+git add de12/index.html            # 指定したファイルをステージ
+git commit -m "HTMLの説明を追加"   # ローカル履歴に記録
+git push                           # リモートへ送信</pre>
+      <p class="mini">コマンドを使わなくても、VS Codeのソース管理から同じ基本操作ができる。新しいファイルはGitに自動で含まれないため、ステージングが必要。</p>
+    </section>
+
+    <section class="chapter" id="html">
+      <div class="chapter-head"><span class="chapter-no">02 / HTML</span><h2>ウェブページの骨組みを作る</h2></div>
+      <p>HTMLは、ウェブページの見出し・文章・画像・リンクなどに意味と構造を与えるマークアップ言語である。ブラウザーはHTMLを読み、どれが見出しでどれが段落かを理解して画面に表示する。</p>
+      <div class="grid2">
+        <article class="card"><h3>HTML・CSS・JavaScriptの役割</h3><p><strong>HTML</strong>は内容と骨組み、<strong>CSS</strong>は色や大きさ・配置などの見た目、<strong>JavaScript</strong>はクリックに応じた動きなどを担当する。たとえば本にたとえると、HTMLは章や文章、CSSは紙面のデザイン、JavaScriptはページ上の仕掛けに近い。</p></article>
+        <article class="card"><h3>タグと要素</h3><p>タグは山かっこで書く記号（例：<code>&lt;p&gt;</code>）。開始タグから終了タグまでを含むまとまりを要素という。開始と終了のタグで内容を囲み、正しい順序で入れ子にする。</p></article>
+      </div>
+      <h3>HTMLコードとブラウザー表示の関係</h3>
+      <div class="html-diagram">
+        <div class="document"><div class="browser-bar"><i></i><i></i><i></i></div><p class="page-title">ページの見出し</p><div class="page-line"></div><div class="page-line short"></div><span class="page-button">リンク</span></div>
+        <div class="tag-list">
+          <div class="tag">&lt;h1&gt;ページの見出し&lt;/h1&gt; <small>→ 大見出し</small></div>
+          <div class="tag">&lt;p&gt;説明の文章&lt;/p&gt; <small>→ 段落</small></div>
+          <div class="tag">&lt;a href="./next.html"&gt;リンク&lt;/a&gt; <small>→ 別ページへのリンク</small></div>
+          <div class="tag">&lt;img src="photo.jpg" alt="写真の説明"&gt; <small>→ 画像を表示</small></div>
+        </div>
+      </div>
+      <h3>基本的なページの形</h3>
+      <pre class="code">&lt;!doctype html&gt;
+&lt;html lang="ja"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;ページのタイトル&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;ページの見出し&lt;/h1&gt;
+  &lt;p&gt;ここに文章を書く。&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+      <div class="definition"><div class="term">DOCTYPE</div><div><code>&lt;!doctype html&gt;</code>は、ブラウザーに標準的なHTMLとして文書を扱ってもらうために先頭に置く宣言。</div></div>
+      <div class="definition"><div class="term">html</div><div>ページ全体を包む要素。<code>lang="ja"</code>は、文書の主な言語が日本語だと示す。</div></div>
+      <div class="definition"><div class="term">head</div><div>タイトルや文字コードなど、ページに関する情報を書く部分。通常、ページ本文としては表示されない。</div></div>
+      <div class="definition"><div class="term">body</div><div>見出し・文章・画像など、ブラウザー画面に表示する内容を書く部分。</div></div>
+      <h3>要素と属性を読む</h3>
+      <pre class="code">&lt;a href="./sign-analysis/1.html"&gt;GitとHTMLの解説&lt;/a&gt;
+
+&lt;img src="./images/shop.jpg" alt="店の看板の写真"&gt;</pre>
+      <p><code>&lt;a&gt;</code>はリンク、<code>href</code>はリンク先を示す属性。<code>&lt;img&gt;</code>は画像、<code>src</code>は画像ファイルの場所、<code>alt</code>は画像の内容を説明する文字列である。画像が読み込めない場合や、画面読み上げを使う人に内容を伝えるため、意味のある画像には適切なaltを書く。</p>
+      <h3>リンク先の書き方</h3>
+      <div class="table-wrap"><table><thead><tr><th>書き方</th><th>例</th><th>どこを指すか</th></tr></thead><tbody>
+        <tr><th>同じフォルダー</th><td><code>href="next.html"</code></td><td>今のHTMLファイルと同じフォルダーのnext.html</td></tr>
+        <tr><th>下のフォルダー</th><td><code>href="./sign-analysis/1.html"</code></td><td>今の場所にあるsign-analysisフォルダー内の1.html</td></tr>
+        <tr><th>一つ上の階層</th><td><code>href="../index.html"</code></td><td>親フォルダーにあるindex.html</td></tr>
+        <tr><th>外部サイト</th><td><code>href="https://developer.mozilla.org/ja/"</code></td><td>インターネット上のURL</td></tr>
+      </tbody></table></div>
+      <div class="note"><strong>リンク切れを防ぐ：</strong>相対パスは「今のHTMLファイルが入っている場所」から数える。HTMLを別のフォルダーへ移動したら、画像やリンクへのパスも合っているか確認する。公開サーバーでは大文字・小文字が区別されることがあるため、ファイル名とリンクを同じ表記にする。</div>
+      <h3>読みやすく、伝わるHTMLにする工夫</h3>
+      <ul>
+        <li>見出しは内容の順序に合わせ、<code>&lt;h1&gt;</code>の下に<code>&lt;h2&gt;</code>、その下に<code>&lt;h3&gt;</code>のように使う。</li>
+        <li>文章は<code>&lt;p&gt;</code>、順番のある手順は<code>&lt;ol&gt;</code>、順番のない項目は<code>&lt;ul&gt;</code>と<code>&lt;li&gt;</code>で表す。</li>
+        <li>色や見た目はCSSで指定し、HTMLには内容の意味が分かる構造を付ける。</li>
+        <li>画像には内容を伝えるaltを書き、リンクの文字は「ここ」だけでなく、移動先が分かる言葉にする。</li>
+      </ul>
+    </section>
+
+    <section class="chapter" id="questions">
+      <div class="chapter-head"><span class="chapter-no">03 / QUESTIONS</span><h2>調べて分かった疑問</h2></div>
+      <div class="qa">
+        <details open><summary>GitHubにファイルを置いただけで、公開ページも更新される？</summary><p>GitHub上にファイルを置くことと、公開サイトに反映されることは別である。GitHub Pagesなどで公開している場合は、公開元に設定されたブランチやフォルダーに変更をプッシュする必要があり、反映まで少し時間がかかる場合もある。</p></details>
+        <details><summary>保存したのにソース管理に変更が出ないのはなぜ？</summary><p>ファイルの保存はエディター上の変更をディスクに書き込む操作であり、Gitが変更を検出した後にソース管理へ表示される。別のフォルダーを開いている、別名のファイルを編集している、または保存できていない可能性があるので、左のエクスプローラーでファイルの場所を確認する。</p></details>
+        <details><summary>なぜステージングでファイルを選ぶの？</summary><p>次のコミットに含める変更を自分で選ぶためである。関係のない一時ファイルや別の課題ファイルが一緒に記録されるのを防ぎ、変更の目的が分かりやすいコミットにできる。</p></details>
+        <details><summary>hrefとsrcはどう違う？</summary><p><code>href</code>は主にリンク先や関連するリソースの場所を指定する。<code>src</code>は画像やスクリプトなど、ページに読み込んで表示・実行するファイルの場所を指定する。リンクをクリックして別ページへ進むのがhref、画像ファイルを表示するのがsrcの例。</p></details>
+        <details><summary>CSSはHTMLに書いてもよい？</summary><p>小さな例ならHTML内の<code>&lt;style&gt;</code>に書ける。複数ページで同じ見た目を使う場合は、CSSファイルに分けて<code>&lt;link rel="stylesheet" href="./css/style.css"&gt;</code>のように読み込むと、共通の見た目を一か所で管理しやすい。</p></details>
+      </div>
+    </section>
+
+    <section class="sources" id="sources">
+      <h2>参考資料・さらに学ぶ</h2>
+      <p>用語や仕組みを確認するため、Git・GitHub・MDNの公式ドキュメントを参照した。</p>
+      <ul class="source-list">
+        <li><a href="https://git-scm.com/book/ja/v2/%E4%BD%BF%E3%81%84%E5%A7%8B%E3%82%81%E3%82%8B-Git%E3%81%AE%E5%9F%BA%E6%9C%AC.html" target="_blank" rel="noopener">Pro Git 日本語版：Gitの基本</a></li>
+        <li><a href="https://git-scm.com/book/ja/v2/Git-%E3%81%AE%E5%9F%BA%E6%9C%AC-%E5%A4%89%E6%9B%B4%E5%86%85%E5%AE%B9%E3%81%AE%E3%83%AA%E3%83%9D%E3%82%B8%E3%83%88%E3%83%AA%E3%81%B8%E3%81%AE%E8%A8%98%E9%8C%B2" target="_blank" rel="noopener">Pro Git 日本語版：変更内容の記録</a></li>
+        <li><a href="https://docs.github.com/ja/get-started/using-git" target="_blank" rel="noopener">GitHub Docs：Gitの使用</a></li>
+        <li><a href="https://docs.github.com/ja/get-started/using-git/pushing-commits-to-a-remote-repository" target="_blank" rel="noopener">GitHub Docs：コミットをリモートへプッシュ</a></li>
+        <li><a href="https://developer.mozilla.org/ja/docs/Learn_web_development/Core/Structuring_content/Basic_HTML_syntax" target="_blank" rel="noopener">MDN：基本的なHTMLの構文</a></li>
+        <li><a href="https://developer.mozilla.org/ja/docs/Learn_web_development/Core/Structuring_content/Structuring_documents" target="_blank" rel="noopener">MDN：文書とウェブサイトの構造</a></li>
+      </ul>
+    </section>
+    <footer><span>DESIGN EXERCISE　/　HTML &amp; GIT</span><a class="back" href="../index.html">演習ノート一覧へ戻る ↑</a></footer>
+  </main>
+</body>
+</html>
